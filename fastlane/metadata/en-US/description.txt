@@ -5,7 +5,7 @@ AI Language Tutor puts a patient, knowledgeable language tutor in your pocket. C
 FEATURES:
 • 10 Languages — Spanish, French, German, Japanese, Mandarin, Italian, Portuguese, Korean, Arabic & Hindi
 • 10 Real Scenarios — Café, Airport, Hotel, Shopping, Job Interview, Doctor, Friends & more
-• Instant Grammar Tips — every AI reply includes a 💡 Tip correcting mistakes in plain English
+• Instant Grammar Tips — every AI reply includes a Tip correcting mistakes in plain English
 • Spaced Repetition Vocabulary — SM-2 algorithm schedules review at the perfect moment
 • XP & Levels — earn experience points and level up as your fluency grows
 • Streak Tracking — daily practice streaks keep you motivated
