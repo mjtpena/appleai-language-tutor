@@ -27,5 +27,7 @@
         <string>UIInterfaceOrientationLandscapeLeft</string>
         <string>UIInterfaceOrientationLandscapeRight</string>
     </array>
+<key>RevenueCatAPIKey</key>
+<string>REPLACE_WITH_YOUR_REVENUECAT_API_KEY</string>
 </dict>
 </plist>
