@@ -89,6 +89,10 @@ final class LanguageTutorViewModel {
     }
 
     private func save() {
-        try? context.save()
+        do {
+            try context.save()
+        } catch {
+            print("Core Data LanguageTutorViewModel save error: \(error)")
+        }
     }
 }

@@ -21,6 +21,9 @@ final class ConversationViewModel {
     private let context: NSManagedObjectContext
     private let startTime: Date = Date()
 
+    /// Maximum number of messages sent to the API to avoid token overflow.
+    private static let maxAPIMessages = 20
+
     init(language: Language, scenario: Scenario,
          context: NSManagedObjectContext = PersistenceController.shared.container.viewContext) {
         self.language = language
@@ -29,7 +32,11 @@ final class ConversationViewModel {
     }
 
     var systemPrompt: String {
-        """
+        // Use a shorter prompt when conversation is long to avoid token overflow.
+        if messages.count > 15 {
+            return "You are a \(language.name) tutor. Scenario: \(scenario.name). Reply naturally in \(language.name) with a '💡 Tip:' line in English."
+        }
+        return """
         You are a \(language.name) tutor helping a beginner student practice conversational \(language.name).
         Current scenario: \(scenario.name)
         Rules:
@@ -62,7 +69,9 @@ final class ConversationViewModel {
         isLoading = true
         errorMessage = nil
 
-        let apiMessages = messages.map { ["role": $0.role, "content": $0.content] }
+        // Bound API payload to last maxAPIMessages to prevent token overflow.
+        let recentMessages = Array(messages.suffix(Self.maxAPIMessages))
+        let apiMessages = recentMessages.map { ["role": $0.role, "content": $0.content] }
         do {
             let response = try await OpenAIService.chat(messages: apiMessages, systemPrompt: systemPrompt)
             let assistantMsg = ChatMessage(id: UUID(), role: "assistant", content: response, timestamp: Date())
@@ -74,12 +83,13 @@ final class ConversationViewModel {
     }
 
     func saveSession(xpEarned: Int16) {
+        let xp = max(0, xpEarned)
         let session = ConversationSession(context: context)
         session.id = UUID()
         session.language = language.id
         session.scenario = scenario.id
         session.date = Date()
-        session.xpEarned = xpEarned
+        session.xpEarned = xp
         session.durationSeconds = Int32(Date().timeIntervalSince(startTime))
         let encoded = messages.map { ["role": $0.role, "content": $0.content] }
         if let data = try? JSONSerialization.data(withJSONObject: encoded),
@@ -88,6 +98,10 @@ final class ConversationViewModel {
         } else {
             session.messages = "[]"
         }
-        try? context.save()
+        do {
+            try context.save()
+        } catch {
+            print("Core Data saveSession error: \(error)")
+        }
     }
 }

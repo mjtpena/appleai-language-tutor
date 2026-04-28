@@ -1,5 +1,19 @@
 import Foundation
 
+enum OpenAIError: LocalizedError {
+    case apiError(String)
+    case httpError(Int)
+    case noKey
+
+    var errorDescription: String? {
+        switch self {
+        case .apiError(let msg): return "AI Error: \(msg)"
+        case .httpError(let code): return "Server error (HTTP \(code)). Please try again."
+        case .noKey: return "No API key configured."
+        }
+    }
+}
+
 struct OpenAIService {
     private static let keychainKey = "openai_api_key"
 
@@ -16,7 +30,9 @@ struct OpenAIService {
             return sampleResponse(for: messages.last?["content"] ?? "")
         }
 
-        let url = URL(string: "https://api.openai.com/v1/chat/completions")!
+        guard let url = URL(string: "https://api.openai.com/v1/chat/completions") else {
+            return sampleResponse(for: messages.last?["content"] ?? "")
+        }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
@@ -34,8 +50,14 @@ struct OpenAIService {
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
         let (data, response) = try await URLSession.shared.data(for: request)
-        guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
+        guard let http = response as? HTTPURLResponse else {
             throw URLError(.badServerResponse)
+        }
+        guard http.statusCode == 200 else {
+            if let errorBody = try? JSONDecoder().decode(OpenAIErrorResponse.self, from: data) {
+                throw OpenAIError.apiError(errorBody.error.message)
+            }
+            throw OpenAIError.httpError(http.statusCode)
         }
 
         let decoded = try JSONDecoder().decode(OpenAIResponse.self, from: data)
@@ -62,4 +84,11 @@ private struct OpenAIResponse: Decodable {
         let message: Message
     }
     let choices: [Choice]
+}
+
+private struct OpenAIErrorResponse: Decodable {
+    struct APIError: Decodable {
+        let message: String
+    }
+    let error: APIError
 }

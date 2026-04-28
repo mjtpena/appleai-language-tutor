@@ -36,11 +36,26 @@ struct VocabularyView: View {
             }
 
             Section("My Words") {
-                ForEach(vocabVM.words) { word in
-                    VocabularyWordRow(word: word)
-                }
-                .onDelete { offsets in
-                    vocabVM.deleteWords(at: offsets)
+                if vocabVM.words.isEmpty {
+                    VStack(spacing: 12) {
+                        Image(systemName: "text.bubble")
+                            .font(.system(size: 40))
+                            .foregroundStyle(.secondary)
+                        Text("Start a conversation to build vocabulary")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 20)
+                    .listRowBackground(Color.clear)
+                } else {
+                    ForEach(vocabVM.words) { word in
+                        VocabularyWordRow(word: word)
+                    }
+                    .onDelete { offsets in
+                        vocabVM.deleteWords(at: offsets)
+                    }
                 }
             }
         }

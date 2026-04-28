@@ -29,10 +29,16 @@ final class VocabularyViewModel {
     }
 
     func addWord(word: String, translation: String, example: String = "") {
+        let trimmed = word.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        // Dedup: skip if word already exists for this language (case-insensitive).
+        let lower = trimmed.lowercased()
+        if words.contains(where: { $0.word?.lowercased() == lower }) { return }
+
         let newWord = VocabularyWord(context: context)
         newWord.id = UUID()
         newWord.language = language
-        newWord.word = word
+        newWord.word = trimmed
         newWord.translation = translation
         newWord.exampleSentence = example
         newWord.reviewCount = 0
@@ -67,6 +73,10 @@ final class VocabularyViewModel {
     }
 
     private func save() {
-        try? context.save()
+        do {
+            try context.save()
+        } catch {
+            print("Core Data VocabularyViewModel save error: \(error)")
+        }
     }
 }

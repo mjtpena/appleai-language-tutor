@@ -1,0 +1,1 @@
+This app uses the user's own OpenAI API key. Enter it in Settings tab to test AI features. Without a key, demo conversations are shown.

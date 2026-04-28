@@ -13,7 +13,8 @@ struct SpacedRepetitionService {
         case 1:
             return 60 * 60 * 24 * 6 // 6 days
         default:
-            let easinessFactor = max(1.3, 2.5 + 0.1 - 0.08 * Double(5 - q) + 0.02 * Double(5 - q) * Double(5 - q))
+            // SM-2 EF formula: EF' = EF + (0.1 - (5-q)*(0.08 + (5-q)*0.02))
+            let easinessFactor = max(1.3, 2.5 + 0.1 - 0.08 * Double(5 - q) - 0.02 * Double(5 - q) * Double(5 - q))
             let days = pow(easinessFactor, Double(reviewCount - 1)) * 6.0
             return min(days * 60 * 60 * 24, 60 * 60 * 24 * 180) // cap at 180 days
         }

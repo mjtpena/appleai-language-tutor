@@ -1,0 +1,24 @@
+Master a new language through real AI conversation practice — no boring textbooks required.
+
+AI Language Tutor puts a patient, knowledgeable language tutor in your pocket. Choose from 10 languages and 10 real-world scenarios, then have a live conversation with an AI tutor that corrects your grammar, expands your vocabulary, and cheers you on every step of the way.
+
+FEATURES:
+• 10 Languages — Spanish, French, German, Japanese, Mandarin, Italian, Portuguese, Korean, Arabic & Hindi
+• 10 Real Scenarios — Café, Airport, Hotel, Shopping, Job Interview, Doctor, Friends & more
+• Instant Grammar Tips — every AI reply includes a 💡 Tip correcting mistakes in plain English
+• Spaced Repetition Vocabulary — SM-2 algorithm schedules review at the perfect moment
+• XP & Levels — earn experience points and level up as your fluency grows
+• Streak Tracking — daily practice streaks keep you motivated
+• Fluency Score — beautiful ring chart shows your overall progress
+• Offline Demo Mode — try conversations without an API key
+
+HOW IT WORKS:
+1. Pick a language and scenario
+2. Chat naturally — the AI responds as a native speaker
+3. Review grammar tips after each message
+4. Add new words to your vocabulary deck
+5. Practice vocabulary with interactive flashcard reviews
+
+SUBSCRIPTION:
+• Weekly: $9.99/week
+Cancel anytime. Subscription auto-renews unless cancelled 24 hours before renewal.

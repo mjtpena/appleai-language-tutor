@@ -7,6 +7,7 @@ struct ConversationView: View {
 
     @State private var conversationVM: ConversationViewModel
     @State private var inputText: String = ""
+    @Environment(\.dismiss) private var dismiss
 
     init(language: Language, scenario: Scenario, tutorVM: LanguageTutorViewModel) {
         self.language = language
@@ -30,14 +31,23 @@ struct ConversationView: View {
                                 Spacer()
                             }
                             .padding(.horizontal)
+                            .id("typing")
                         }
                     }
                     .padding()
                 }
+                .scrollDismissesKeyboard(.interactively)
                 .onChange(of: conversationVM.messages.count) { _, _ in
                     if let last = conversationVM.messages.last {
-                        withAnimation {
+                        withAnimation(.easeOut(duration: 0.2)) {
                             proxy.scrollTo(last.id, anchor: .bottom)
+                        }
+                    }
+                }
+                .onChange(of: conversationVM.isLoading) { _, loading in
+                    if loading {
+                        withAnimation(.easeOut(duration: 0.2)) {
+                            proxy.scrollTo("typing", anchor: .bottom)
                         }
                     }
                 }
@@ -62,13 +72,15 @@ struct ConversationView: View {
             .padding()
             .background(Color(.systemBackground))
         }
-        .navigationTitle("\(scenario.emoji) \(language.flag)")
+        .navigationTitle("\(scenario.emoji) \(language.flag) \(language.name)")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Done") {
-                    conversationVM.saveSession(xpEarned: Int16(conversationVM.messages.count * 10))
-                    tutorVM.addXP(Int16(conversationVM.messages.count * 10), to: language)
+                    let xp = max(0, Int16(conversationVM.messages.count * 10))
+                    conversationVM.saveSession(xpEarned: xp)
+                    tutorVM.addXP(xp, to: language)
+                    dismiss()
                 }
             }
         }
